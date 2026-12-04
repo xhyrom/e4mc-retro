@@ -10,7 +10,8 @@ val modVersion: String = property("mod_version") as String
 val minecraftVersion: String = property("minecraft_version") as String
 val supportedMinecraftVersions: String = property("supported_minecraft_versions") as String
 val loaderVersion: String = property("fabric_loader_version") as String
-val oslVersion: String = property("ornithe_osl_version") as String
+val oslCoreVersion: String = property("ornithe_osl_core_version") as String
+val oslLifecycleEventsVersion: String = property("ornithe_osl_lifecycle_events_version") as String
 val ravenBuild: String = property("ornithe_raven_build") as String
 val sparrowBuild: String = property("ornithe_sparrow_build") as String
 
@@ -30,7 +31,10 @@ dependencies {
 
     modImplementation("net.fabricmc:fabric-loader:${loaderVersion}")
 
-    ploceus.dependOsl(oslVersion)
+    // Declared explicitly instead of ploceus.dependOsl(...): this ploceus version queries
+    // the un-prefixed OSL meta endpoint, which now serves gen2 data only.
+    modImplementation("net.ornithemc.osl:core:${oslCoreVersion}")
+    modImplementation("net.ornithemc.osl:lifecycle-events:${oslLifecycleEventsVersion}")
 
     implementation(project(":common", configuration = "noRemap"))
     shadowBundle(project(":common", configuration = "noRemap"))
