@@ -149,7 +149,9 @@ public class CloudflaredWrapper {
 
         String downloadUrl = "https://github.com/cloudflare/cloudflared/releases/download/" + CLOUDFLARED_VERSION + "/" + assetName;
 
-        Path tempFile = Files.createTempFile("cloudflared-" + CLOUDFLARED_VERSION + "-", ".tmp");
+        // Download next to the final location: an ATOMIC_MOVE from java.io.tmpdir fails
+        // when it is on a different filesystem (e.g. tmpfs /tmp on Linux).
+        Path tempFile = Files.createTempFile(binDir.toPath(), "cloudflared-" + CLOUDFLARED_VERSION + "-", ".tmp");
         try {
             MessageDigest digest;
             try {
