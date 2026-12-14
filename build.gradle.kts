@@ -109,6 +109,8 @@ publishMods {
         accessToken.set(curseforgeToken)
         projectId.set("1302894")
         minecraftVersions.addAll(versions)
+        // CurseForge requires at least one version from the environment group
+        clientRequired = true
     }
 
     val mrOptions = modrinthOptions {
