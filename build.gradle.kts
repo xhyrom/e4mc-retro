@@ -136,11 +136,8 @@ publishMods {
     modrinth("modrinthFabric") {
         from(mrOptions)
         file(project(":fabric"))
-        modLoaders.add("fabric")
         modLoaders.add("legacy-fabric")
-        requires {
-            slug = "fabric-api"
-        }
+        requires("legacy-fabric-api")
     }
 
     modrinth("modrinthOrnithe") {
