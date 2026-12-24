@@ -42,7 +42,7 @@ subprojects {
         inputs.property("version", modVersion)
         inputs.property("mod_id", modId)
 
-        filesMatching(listOf("mcmod.info", "quilt.mod.json", "fabric.mod.json", "${modId}.*.mixins.json", "${modId}.mixins.json")) {
+        filesMatching(listOf("mcmod.info")) {
             expand(inputs.properties)
         }
     }
@@ -129,7 +129,7 @@ publishMods {
         }.flatMap { it }
 
         file.set(remapJarProvider)
-        displayName = "e4mc Retro ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
+        displayName = "e4mc Retro ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions} (coremods folder)"
 
         modLoaders.add("forge")
     }
@@ -144,7 +144,7 @@ publishMods {
         }.flatMap { it }
 
         file.set(remapJarProvider)
-        displayName = "e4mc Retro ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions}"
+        displayName = "e4mc Retro ${proj.name.uppercaseFirstChar()} ${modVersion}+${supportedMinecraftVersions} (coremods folder)"
 
         modLoaders.add("forge")
     }

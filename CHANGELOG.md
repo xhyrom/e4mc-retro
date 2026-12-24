@@ -2,7 +2,7 @@
 
 ## 1.1.1
 
-- **Added** support for Minecraft 1.4.7 on Forge. Place the mod jar in the `coremods` folder on this version.
+- **Added** support for Minecraft 1.4.7 on Forge. **Important:** place the mod jar in the `coremods` folder on this version (not `mods`); launchers/Modrinth downloads to `mods` must be moved manually. Connecting players need the jar in `coremods` as well when using the default `cloudflared` backend.
 - **Fixed** the automatic cloudflared download on macOS: the checksum is now verified against the extracted `cloudflared` binary instead of the `.tgz` archive, so it no longer always falls back to quiclime.
 - **Fixed** the automatic cloudflared download on Linux when `/tmp` is on a different filesystem (e.g. tmpfs), which failed with `AtomicMoveNotSupportedException: Invalid cross-device link` and fell back to quiclime.
 

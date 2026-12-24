@@ -41,7 +41,7 @@ public class E4mcModContainer extends DummyModContainer {
         ModMetadata metadata = new ModMetadata();
         metadata.modId = E4mcClient.MOD_ID;
         metadata.name = "e4mc Retro";
-        metadata.description = "Open a LAN server to anyone, anywhere, anytime.";
+        metadata.description = "Open a LAN server to anyone, anywhere, anytime. For Forge 1.4.7, place this jar in the coremods folder.";
         metadata.url = "https://modrinth.com/mod/e4mc-retro";
         metadata.authorList = Arrays.asList("skyevg", "xhyrom");
         metadata.credits = "skyevg as original author, xhyrom for the backport";

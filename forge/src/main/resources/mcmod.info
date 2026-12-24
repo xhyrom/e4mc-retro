@@ -2,7 +2,7 @@
   {
     "modid": "${mod_id}",
     "name": "e4mc Retro",
-    "description": "Open a LAN server to anyone, anywhere, anytime.",
+    "description": "Open a LAN server to anyone, anywhere, anytime. For Forge 1.4.7, place this jar in the coremods folder.",
     "version": "${version}",
     "mcversion": "1.4.7",
     "url": "https://modrinth.com/mod/e4mc-retro",
