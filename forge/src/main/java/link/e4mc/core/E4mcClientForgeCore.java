@@ -1,57 +1,46 @@
 package link.e4mc.core;
 
-import cpw.mods.fml.common.asm.ASMTransformer;
 import cpw.mods.fml.relauncher.IFMLLoadingPlugin;
-import net.minecraft.launchwrapper.ITweaker;
-import net.minecraft.launchwrapper.Launch;
-import net.minecraft.launchwrapper.LaunchClassLoader;
-import org.spongepowered.asm.launch.MixinBootstrap;
+import cpw.mods.fml.relauncher.RelaunchClassLoader;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.net.URL;
-import java.net.URLClassLoader;
-import java.util.*;
+import java.lang.reflect.Method;
+import java.util.Map;
 
 @SuppressWarnings("unused")
-@IFMLLoadingPlugin.TransformerExclusions({"link.e4mc.core", "dev.xhyrom"})
-//@IFMLLoadingPlugin.SortingIndex(Integer.MIN_VALUE + 2)
+@IFMLLoadingPlugin.TransformerExclusions({
+        "link.e4mc.",
+        "dev.xhyrom.",
+        "org.spongepowered.asm.",
+        "org.tinylog.",
+        "folk.sisby.",
+        "com.electronwill.",
+        "com.google.gson."
+})
 public class E4mcClientForgeCore implements IFMLLoadingPlugin {
     public E4mcClientForgeCore() {}
 
     static {
-        fixMixinClasspathOrder();
-        try {
-            Field f = LaunchClassLoader.class.getDeclaredField("transformerExceptions");
-            f.setAccessible(true);
-            Set<String> exs = (Set<String>) f.get(Launch.classLoader);
-            exs.remove("org.objectweb.asm.");
-            f.set(Launch.classLoader, exs);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        excludeBundledClassesFromFmlTransformers();
+    }
+
+    private static void excludeBundledClassesFromFmlTransformers() {
+        ClassLoader classLoader = E4mcClientForgeCore.class.getClassLoader();
+        if (!(classLoader instanceof RelaunchClassLoader)) {
+            return;
         }
-        MixinBootstrap.init();
-    }
 
-    private static void fixMixinClasspathOrder() {
-        // Borrowed from VanillaFix -- Move jar up in the classloader's URLs to make sure that the latest version of Mixin is used
-        URL url = E4mcClientForgeCore.class.getProtectionDomain().getCodeSource().getLocation();
-        givePriorityInClasspath(url, Launch.classLoader);
-        givePriorityInClasspath(url, (URLClassLoader) ClassLoader.getSystemClassLoader());
-    }
-
-    private static void givePriorityInClasspath(URL url, URLClassLoader classLoader) {
         try {
-            Field ucpField = URLClassLoader.class.getDeclaredField("ucp");
-            ucpField.setAccessible(true);
-            List<URL> urls = new ArrayList<>(Arrays.asList(classLoader.getURLs()));
-            urls.remove(url);
-            urls.add(0, url);
-            Class<?> ucp = Class.forName("sun.misc.URLClassPath");
-            Constructor<?> c = ucp.getDeclaredConstructor(URL[].class);
-            ucpField.set(classLoader, c.newInstance((Object) urls.toArray(new URL[0])));
-        } catch (ReflectiveOperationException e) {
-            throw new AssertionError(e);
+            Method method = RelaunchClassLoader.class.getDeclaredMethod("addTransformerExclusion", String.class);
+            method.setAccessible(true);
+            method.invoke(classLoader, "link.e4mc.");
+            method.invoke(classLoader, "dev.xhyrom.");
+            method.invoke(classLoader, "org.spongepowered.asm.");
+            method.invoke(classLoader, "org.tinylog.");
+            method.invoke(classLoader, "folk.sisby.");
+            method.invoke(classLoader, "com.electronwill.");
+            method.invoke(classLoader, "com.google.gson.");
+        } catch (Throwable ignored) {
+            // The @TransformerExclusions annotation still protects the coremod classes.
         }
     }
 
@@ -62,14 +51,15 @@ public class E4mcClientForgeCore implements IFMLLoadingPlugin {
 
     @Override
     public String[] getASMTransformerClass() {
-        Launch.classLoader.registerTransformer("link.e4mc.core.FMLTransformer");
-        org.spongepowered.asm.mixin.Mixins.addConfiguration("e4mc_retro_minecraft.mixins.json");
-        return new String[0];
+        return new String[] {
+                "link.e4mc.core.FMLTransformer",
+                "link.e4mc.core.GameTransformer"
+        };
     }
 
     @Override
     public String getModContainerClass() {
-        return null;
+        return "link.e4mc.platform.E4mcModContainer";
     }
 
     @Override

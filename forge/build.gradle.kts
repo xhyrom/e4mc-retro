@@ -18,7 +18,6 @@ unimined.minecraft {
 
     minecraftForge {
         loader(forgeVersion)
-        mixinConfig("${modId}.mixins.json")
     }
 }
 
@@ -30,9 +29,8 @@ dependencies {
     implementation(project(":common", configuration = "noRemap"))
     shadowBundle(project(":common", configuration = "noRemap"))
 
-    implementation("org.ow2.asm:asm-all:5.2")
-    shadowBundle("org.ow2.asm:asm-all:5.2")
-
+    // Forge 1.4.7 uses its own RelaunchClassLoader, so Mixin cannot bootstrap there.
+    // We only bundle Mixin's shaded ASM (org.spongepowered.asm.lib) for our coremod transformers.
     implementation("org.spongepowered:mixin:0.7.11-SNAPSHOT") {
         exclude(module = "launchwrapper")
         exclude(module = "guava")
@@ -55,10 +53,8 @@ dependencies {
 tasks.withType(org.gradle.jvm.tasks.Jar::class) {
     archiveBaseName.set(modId)
     manifest.attributes.run {
-        this["FMLCorePluginContainsFMLMod"] = "true"
-        this["ForceLoadAsMod"] = "true"
-        this["TweakClass"] = "org.spongepowered.asm.launch.MixinTweaker"
-        this["MixinConfigs"] = "${modId}.mixins.json"
+        this["FMLCorePlugin"] = "link.e4mc.core.E4mcClientForgeCore"
+        this["Implementation-Version"] = project.property("mod_version").toString()
     }
 }
 

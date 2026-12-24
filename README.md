@@ -12,13 +12,15 @@ e4mc is a reverse tunneling reverse proxy for Minecraft. In simpler terms, it's 
 
 Simply install the mod, and Open to LAN as normal. A public domain will appear alongside the local port. Others can simply connect to the public domain to connect to your LAN server.
 
+On Minecraft 1.4.7 (Forge), place the mod jar in the `coremods` folder.
+
 ## Version Support
 
 | Version |                e4mc Retro                 |            e4mc            |
 |---------|:-----------------------------------------:|:--------------------------:|
 | 1.2.x   |                     ❌                     |             ❌              |
 | 1.3.x   |                     ❌                     |             ❌              |
-| 1.4.x   |                     ❌                     |             ❌              |
+| 1.4.x   |               ✅² _(Forge)_                |             ❌              |
 | 1.5.x   |                     ❌                     |             ❌              |
 | 1.6.x   |                    ✅²                     |             ❌              |
 | 1.7.x   |    ✅ _(Forge, Legacy Fabric, Ornithe)_    |             ❌              |

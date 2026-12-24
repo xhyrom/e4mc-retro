@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1
+
+- **Added** support for Minecraft 1.4.7 on Forge. Place the mod jar in the `coremods` folder on this version.
+- **Fixed** the automatic cloudflared download on macOS: the checksum is now verified against the extracted `cloudflared` binary instead of the `.tgz` archive, so it no longer always falls back to quiclime.
+- **Fixed** the automatic cloudflared download on Linux when `/tmp` is on a different filesystem (e.g. tmpfs), which failed with `AtomicMoveNotSupportedException: Invalid cross-device link` and fell back to quiclime.
+
+## 1.1.0
+
+- **Added** new backend implementation for connections using cloudflared.
+
 ## 1.0.2
 
 - **Added** a new configuration option: `useInsecureTLS`

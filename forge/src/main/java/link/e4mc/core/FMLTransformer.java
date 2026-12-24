@@ -1,7 +1,11 @@
 package link.e4mc.core;
 
-import net.minecraft.launchwrapper.IClassTransformer;
-import org.spongepowered.asm.lib.*;
+import cpw.mods.fml.relauncher.IClassTransformer;
+import org.spongepowered.asm.lib.ClassReader;
+import org.spongepowered.asm.lib.ClassVisitor;
+import org.spongepowered.asm.lib.ClassWriter;
+import org.spongepowered.asm.lib.MethodVisitor;
+import org.spongepowered.asm.lib.Opcodes;
 import org.spongepowered.asm.lib.commons.ClassRemapper;
 import org.spongepowered.asm.lib.commons.Remapper;
 
@@ -13,7 +17,7 @@ public class FMLTransformer implements IClassTransformer {
     public static final String NEW = "org/spongepowered/asm/lib/";
 
     @Override
-    public byte[] transform(String name, String transformedName, byte[] bytes) {
+    public byte[] transform(String name, byte[] bytes) {
         if (name == null || bytes == null) {
             return bytes;
         }

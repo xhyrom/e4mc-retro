@@ -47,7 +47,7 @@ subprojects {
         }
     }
 
-    if (name != "common" && name != "neth") {
+    if (name != "common" && name != "neth" && name != "cloudflared") {
         sourceSets.main {
             output.setResourcesDir(sourceSets.main.flatMap { it.java.classesDirectory })
             resources {
@@ -96,7 +96,7 @@ publishMods {
     version = "${modVersion}+${supportedMinecraftVersions}"
 
     val versions = listOf(
-        "1.6.4"
+        "1.4.7"
     )
 
     val curseforgeToken = providers.gradleProperty("curseforge.token")
@@ -109,6 +109,8 @@ publishMods {
         accessToken.set(curseforgeToken)
         projectId.set("1302894")
         minecraftVersions.addAll(versions)
+        // CurseForge requires at least one version from the environment group
+        clientRequired = true
     }
 
     val mrOptions = modrinthOptions {

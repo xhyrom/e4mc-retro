@@ -37,7 +37,8 @@ dependencies {
     implementation(project(":neth", configuration = "archives"))
     shadowBundle(project(":neth", configuration = "archives"))
 
-    compileOnly("org.spongepowered:mixin:0.7.11-SNAPSHOT")
+    implementation(project(":cloudflared"))
+    shadowBundle(project(":cloudflared"))
 }
 
 tasks.shadowJar {
