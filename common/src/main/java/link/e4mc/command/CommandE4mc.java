@@ -23,7 +23,8 @@ public class CommandE4mc extends CommandBase {
 
     @Override
     public boolean canCommandSenderUseCommand(ICommandSender sender) {
-        return MinecraftServer.getServer().getServerOwner().equals(sender.getCommandSenderName());
+        MinecraftServer server = MinecraftServer.getServer();
+        return server != null && server.getServerOwner() != null && server.getServerOwner().equals(sender.getCommandSenderName());
     }
 
     @Override
