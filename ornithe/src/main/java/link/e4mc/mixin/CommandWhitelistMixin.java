@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 public abstract class CommandWhitelistMixin extends CommandBase {
     @Override
     public boolean checkPermission(MinecraftServer server, ICommandSender sender) {
-        if (sender.getName().equals(server.getServerOwner())) {
+        if (server != null && server.getServerOwner() != null && sender.getName().equals(server.getServerOwner())) {
             return true;
         }
 
