@@ -10,7 +10,7 @@
     "CommandPardonPlayerMixin",
     "CommandWhitelistMixin",
     "NetworkSystemMixin",
-    "WorldClientMixin"
+    "EntityPlayerMixin"
   ],
   "client": [
     "PlayerListMixin",
