@@ -30,9 +30,6 @@ dependencies {
     implementation(project(":common", configuration = "noRemap"))
     shadowBundle(project(":common", configuration = "noRemap"))
 
-    implementation("org.ow2.asm:asm-all:5.2")
-    shadowBundle("org.ow2.asm:asm-all:5.2")
-
     implementation("org.spongepowered:mixin:0.7.11-SNAPSHOT") {
         exclude(module = "launchwrapper")
         exclude(module = "guava")
