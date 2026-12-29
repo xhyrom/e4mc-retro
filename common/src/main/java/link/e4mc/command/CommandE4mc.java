@@ -22,6 +22,9 @@ public class CommandE4mc extends CommandBase {
 
     @Override
     public boolean checkPermission(MinecraftServer server, ICommandSender sender) {
+        if (server == null || server.getServerOwner() == null) {
+            return false;
+        }
         return server.getServerOwner().equals(sender.getName());
     }
 

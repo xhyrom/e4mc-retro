@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class CommandBanPlayerMixin {
     @Inject(method = "checkPermission", at = @At("HEAD"), cancellable = true)
     public void onCheckPermission(MinecraftServer server, ICommandSender sender, CallbackInfoReturnable<Boolean> cir) {
-        if (sender.getName().equals(server.getServerOwner())) {
+        if (server != null && server.getServerOwner() != null && sender.getName().equals(server.getServerOwner())) {
             cir.setReturnValue(true);
             cir.cancel();
         }
