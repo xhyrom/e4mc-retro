@@ -10,7 +10,8 @@ import org.spongepowered.asm.mixin.Mixin;
 public abstract class CommandWhitelistMixin extends CommandBase {
     @Override
     public boolean canCommandSenderUseCommand(ICommandSender sender) {
-        if (sender.getName().equals(MinecraftServer.getServer().getServerOwner())) {
+        MinecraftServer server = MinecraftServer.getServer();
+        if (server != null && server.getServerOwner() != null && sender.getName().equals(server.getServerOwner())) {
             return true;
         }
 
