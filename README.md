@@ -14,6 +14,12 @@ Simply install the mod, and Open to LAN as normal. A public domain will appear a
 
 On Minecraft 1.4.7 (Forge), place the mod jar in the `coremods` folder (not `mods`). Connecting players need the same jar in their `coremods` folder when the host uses the default `cloudflared` backend.
 
+## Troubleshooting
+
+### Mixin 0.7–0.8 compatibility (Minecraft 1.9–1.12.2)
+
+If the game crashes with `org.spongepowered.asm.service.ServiceInitialisationException: ModLauncher is not available`, install the [Mixin 0.7-0.8 Compatibility](https://modrinth.com/mod/mixincompat) mod. This is caused by a Mixin version conflict with other mods such as JustEnoughIDs and SevPatches.
+
 ## Version Support
 
 | Version |                e4mc Retro                 |            e4mc            |
