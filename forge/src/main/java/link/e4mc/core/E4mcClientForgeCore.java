@@ -14,7 +14,22 @@ import java.util.List;
 import java.util.Map;
 
 @SuppressWarnings("unused")
-@IFMLLoadingPlugin.TransformerExclusions({"link.e4mc.core", "dev.xhyrom"})
+@IFMLLoadingPlugin.TransformerExclusions({
+        "link.e4mc.core",
+        "link.e4mc.command",
+        "link.e4mc.platform",
+        "link.e4mc.session",
+        "link.e4mc.util",
+        "link.e4mc.E4mcClient",
+        "link.e4mc.Config",
+        "link.e4mc.shadow",
+        "dev.xhyrom",
+        "org.tinylog",
+        "folk.sisby",
+        "com.electronwill",
+        "com.google.gson",
+        "org.apache.logging.log4j"
+})
 @IFMLLoadingPlugin.SortingIndex(Integer.MIN_VALUE + 2)
 public class E4mcClientForgeCore implements IFMLLoadingPlugin {
     public E4mcClientForgeCore() {}
@@ -54,7 +69,9 @@ public class E4mcClientForgeCore implements IFMLLoadingPlugin {
 
     @Override
     public String[] getASMTransformerClass() {
-        return new String[0];
+        return new String[] {
+                "link.e4mc.core.FMLTransformer"
+        };
     }
 
     @Override
