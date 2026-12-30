@@ -1,0 +1,215 @@
+name: Preview Build
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+concurrency:
+  group: preview-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
+jobs:
+  detect:
+    name: Detect affected targets
+    runs-on: ubuntu-latest
+    outputs:
+      has_targets: ${{ steps.detect.outputs.has_targets }}
+      target_list: ${{ steps.detect.outputs.target_list }}
+      matrix_json: ${{ steps.detect.outputs.matrix_json }}
+      version: ${{ steps.detect.outputs.version }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4.1.1
+
+      - name: Collect changed files
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename' > changed-files.txt
+
+      - name: Collect changed files (manual dispatch)
+        if: github.event_name != 'pull_request'
+        run: |
+          echo "__all__" > changed-files.txt
+
+      - name: Detect affected targets
+        id: detect
+        run: |
+          python3 .github/scripts/detect_preview_targets.py changed-files.txt >> "$GITHUB_OUTPUT"
+
+      - name: Write summary
+        env:
+          HAS_TARGETS: ${{ steps.detect.outputs.has_targets }}
+          TARGET_LIST: ${{ steps.detect.outputs.target_list }}
+        run: |
+          if [ "$HAS_TARGETS" = "true" ]; then
+            {
+              echo "### Preview build targets"
+              echo
+              printf '%s\n' "$TARGET_LIST" | tr ',' '\n' | sed 's|^|- `|; s|$|`|'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No build targets affected by this change." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  build:
+    name: Build ${{ matrix.minecraft }} ${{ matrix.loader }}
+    needs: detect
+    if: needs.detect.outputs.has_targets == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.detect.outputs.matrix_json) }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4.1.1
+
+      - name: Setup Java
+        uses: actions/setup-java@v4.0.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build target
+        run: ./gradlew ":targets:${{ matrix.minecraft }}-${{ matrix.loader }}:build" --configure-on-demand
+
+      - name: Upload preview JAR
+        uses: actions/upload-artifact@v4.3.0
+        with:
+          name: e4mc-retro-preview-${{ matrix.loader }}-${{ matrix.minecraft }}
+          path: |
+            versions/${{ matrix.minecraft }}/${{ matrix.loader }}/build/libs/e4mc-retro_*.jar
+            !versions/${{ matrix.minecraft }}/${{ matrix.loader }}/build/libs/*-all*.jar
+            !versions/${{ matrix.minecraft }}/${{ matrix.loader }}/build/libs/*-dev.jar
+          if-no-files-found: error
+          retention-days: 14
+
+  comment:
+    name: Comment preview links on PR
+    needs: [detect, build]
+    if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.detect.result == 'success' && needs.detect.outputs.has_targets == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - name: Comment preview links on PR
+        uses: actions/github-script@v7
+        env:
+          TARGET_LIST: ${{ needs.detect.outputs.target_list }}
+          VERSION: ${{ needs.detect.outputs.version }}
+        with:
+          script: |
+            const marker = '<!-- e4mc-retro-preview-build -->';
+            const targets = process.env.TARGET_LIST.split(',').filter(Boolean);
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issue_number = context.issue.number;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+
+            const { data: artifactData } = await github.rest.actions.listWorkflowRunArtifacts({
+              owner,
+              repo,
+              run_id: context.runId,
+              per_page: 100,
+            });
+            const artifactsByName = new Map(
+              artifactData.artifacts.map(artifact => [artifact.name, artifact])
+            );
+
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+              owner,
+              repo,
+              run_id: context.runId,
+              per_page: 100,
+            });
+            const jobsByName = new Map(jobs.map(job => [job.name, job]));
+
+            const targetsByVersion = new Map();
+            for (const target of targets) {
+              const separator = target.indexOf('/');
+              const minecraft = target.slice(0, separator);
+              const loader = target.slice(separator + 1);
+              if (!targetsByVersion.has(minecraft)) {
+                targetsByVersion.set(minecraft, []);
+              }
+              targetsByVersion.get(minecraft).push(loader);
+            }
+
+            let failed = 0;
+            const tables = Array.from(targetsByVersion, ([minecraft, loaders]) => {
+              const rows = loaders.map(loader => {
+                const artifact = artifactsByName.get(`e4mc-retro-preview-${loader}-${minecraft}`);
+                const job = jobsByName.get(`Build ${minecraft} ${loader}`);
+                const jarName = `e4mc-retro_${loader}-${process.env.VERSION}+${minecraft}.jar`;
+                let jar;
+                if (artifact) {
+                  const url = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}/artifacts/${artifact.id}`;
+                  jar = `[${jarName}](${url})`;
+                } else if (job && job.conclusion && job.conclusion !== 'success') {
+                  failed += 1;
+                  jar = `failed, [logs](${job.html_url})`;
+                } else {
+                  jar = 'missing';
+                }
+                return `| ${loader} | ${jar} |`;
+              });
+              return [
+                `#### Minecraft ${minecraft}`,
+                '',
+                '| Loader | JAR |',
+                '| --- | --- |',
+                ...rows,
+              ].join('\n');
+            });
+
+            const summary = failed > 0
+              ? `Preview build finished with ${failed} failed target${failed === 1 ? '' : 's'}:`
+              : `Built ${targets.length} affected target${targets.length === 1 ? '' : 's'}:`;
+
+            const body = [
+              marker,
+              '### Preview build',
+              '',
+              summary,
+              '',
+              tables.join('\n\n'),
+              '',
+              `[Workflow run](${runUrl})`,
+            ].join('\n');
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+              per_page: 100,
+            });
+            const existing = comments.find(comment => comment.body?.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }

@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.7",
+  "package": "link.e4mc.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "IntegratedServerMixin",
+    "ServerCommandManagerMixin",
+    "StringTranslateMixin",
+    "netty.NativeLibraryLoaderMixin"
+  ],
+  "client": [
+    "ServerAddressMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

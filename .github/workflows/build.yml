@@ -1,7 +1,9 @@
 name: Run Gradle Build
 on:
-  - push
-  - pull_request
+  push:
+    branches:
+      - 1.6.x
+  workflow_dispatch:
 
 jobs:
   gradle:
@@ -22,11 +24,12 @@ jobs:
       - name: Execute Gradle build
         run: ./gradlew build
 
-      - name: Upload built mod JAR
+      - name: Upload built mod JARs
         uses: actions/upload-artifact@v4.3.0
         with:
-          name: mod-jar
+          name: mod-jars
           path: |
-            fabric/build/libs/*.jar
-            forge/build/libs/*.jar
-            ornithe/build/libs/*.jar
+            versions/*/*/build/libs/e4mc-retro_*.jar
+            !versions/*/*/build/libs/*-all.jar
+            !versions/*/*/build/libs/*-dev.jar
+          if-no-files-found: error
