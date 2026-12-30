@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="../.github/neth.png" alt="neth thumbnail" width="300">
+  <img src="../../.github/neth.png" alt="neth thumbnail" width="300">
 </h1>
 
 **Neth** is a package containing a relocated and shaded version of Netty. It's specifically designed to prevent conflicts with Minecraft's bundled Netty library.

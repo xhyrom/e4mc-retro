@@ -99,7 +99,7 @@ jobs:
   comment:
     name: Comment preview links on PR
     needs: [detect, build]
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.build.result == 'success'
+    if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.detect.result == 'success' && needs.detect.outputs.has_targets == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -129,6 +129,14 @@ jobs:
               artifactData.artifacts.map(artifact => [artifact.name, artifact])
             );
 
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+              owner,
+              repo,
+              run_id: context.runId,
+              per_page: 100,
+            });
+            const jobsByName = new Map(jobs.map(job => [job.name, job]));
+
             const targetsByVersion = new Map();
             for (const target of targets) {
               const separator = target.indexOf('/');
@@ -140,14 +148,22 @@ jobs:
               targetsByVersion.get(minecraft).push(loader);
             }
 
+            let failed = 0;
             const tables = Array.from(targetsByVersion, ([minecraft, loaders]) => {
               const rows = loaders.map(loader => {
                 const artifact = artifactsByName.get(`e4mc-retro-preview-${loader}-${minecraft}`);
-                const url = artifact
-                  ? `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}/artifacts/${artifact.id}`
-                  : null;
+                const job = jobsByName.get(`Build ${minecraft} ${loader}`);
                 const jarName = `e4mc-retro_${loader}-${process.env.VERSION}+${minecraft}.jar`;
-                const jar = url ? `[${jarName}](${url})` : 'missing';
+                let jar;
+                if (artifact) {
+                  const url = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}/artifacts/${artifact.id}`;
+                  jar = `[${jarName}](${url})`;
+                } else if (job && job.conclusion && job.conclusion !== 'success') {
+                  failed += 1;
+                  jar = `failed, [logs](${job.html_url})`;
+                } else {
+                  jar = 'missing';
+                }
                 return `| ${loader} | ${jar} |`;
               });
               return [
@@ -159,11 +175,15 @@ jobs:
               ].join('\n');
             });
 
+            const summary = failed > 0
+              ? `Preview build finished with ${failed} failed target${failed === 1 ? '' : 's'}:`
+              : `Built ${targets.length} affected target${targets.length === 1 ? '' : 's'}:`;
+
             const body = [
               marker,
               '### Preview build',
               '',
-              `Built ${targets.length} affected target${targets.length === 1 ? '' : 's'}:`,
+              summary,
               '',
               tables.join('\n\n'),
               '',

@@ -11,8 +11,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.io.IOException;
-
 @Mixin(IntegratedServer.class)
 public abstract class IntegratedServerMixin {
     @Shadow private IntegratedServerListenThread theServerListeningThread;
@@ -21,7 +19,7 @@ public abstract class IntegratedServerMixin {
     public void shareToLAN(EnumGameType gameType, boolean allowedCommandsForEveryone, CallbackInfoReturnable<String> cir) {
         try {
             E4mcClient.localRelayPort = Integer.parseInt(this.theServerListeningThread.func_71755_c());
-        } catch (IOException e) {
+        } catch (Exception e) {
             E4mcClient.LOGGER.error(e, "Failed to read the LAN relay port");
             return;
         }
