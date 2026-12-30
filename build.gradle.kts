@@ -51,12 +51,10 @@ gradle.beforeProject(org.gradle.api.Action<Project> {
             maven("https://repo.spongepowered.org/maven/")
             maven("https://repo.sleeping.town/")
             maven("https://raw.githubusercontent.com/BleachDev/cursed-mappings/main/")
-            maven("https://maven.legacyfabric.net/")
-            maven("https://maven.fabricmc.net/")
-            maven("https://maven.minecraftforge.net/")
-            maven("https://maven.ornithemc.net/releases")
-            maven("https://maven.ornithemc.net/snapshots")
-            maven("https://jitpack.io")
+
+            if (isModProject && target!!["unimixins"] != null) {
+                maven("https://jitpack.io")
+            }
         }
 
         if (isModProject) {

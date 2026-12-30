@@ -1,7 +1,9 @@
 name: Run Gradle Build
 on:
-  - push
-  - pull_request
+  push:
+    branches:
+      - 1.6.x
+  workflow_dispatch:
 
 jobs:
   gradle:
