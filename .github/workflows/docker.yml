@@ -2,6 +2,9 @@ name: Push images to ghcr.io
 
 on:
   push:
+    paths:
+      - 'retrolime/**'
+      - '.github/workflows/docker.yml'
 
 permissions: write-all
 
