@@ -1,3 +1,6 @@
+import groovy.json.JsonSlurper
+import org.gradle.api.plugins.ExtraPropertiesExtension
+
 pluginManagement {
     repositories {
         mavenCentral()
@@ -21,13 +24,21 @@ plugins {
 
 rootProject.name = "e4mc-retro"
 
+@Suppress("UNCHECKED_CAST")
+val e4mcTargets = JsonSlurper().parse(file("gradle/targets.json")) as List<Map<String, Any?>>
+gradle.extensions.getByType(ExtraPropertiesExtension::class.java).set("e4mcTargets", e4mcTargets)
+
 sequenceOf(
-    "neth",
-    "cloudflared",
-    "common",
-    "fabric",
-    "forge",
-    "ornithe"
+    ":libs:neth",
+    ":libs:cloudflared"
 ).forEach {
     include(it)
+}
+
+for (target in e4mcTargets) {
+    val minecraft = target["minecraft"] as String
+    val loader = target["loader"] as String
+    val projectPath = ":targets:$minecraft-$loader"
+    include(projectPath)
+    project(projectPath).projectDir = file("versions/$minecraft/$loader")
 }
