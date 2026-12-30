@@ -208,6 +208,15 @@ gradle.beforeProject(org.gradle.api.Action<Project> {
                             "shadowBundle"("org.apache.logging.log4j:log4j-api:2.3.2")
                         }
 
+                        if (target["bundleMixin"] as Boolean) {
+                            "implementation"("org.spongepowered:mixin:0.7.11-SNAPSHOT") {
+                                isTransitive = false
+                            }
+                            "shadowBundle"("org.spongepowered:mixin:0.7.11-SNAPSHOT") {
+                                isTransitive = false
+                            }
+                        }
+
                         val unimixins = target["unimixins"] as String?
                         if (unimixins != null) {
                             "implementation"(unimixins) { isTransitive = false }
@@ -425,7 +434,7 @@ publishMods {
             proj.tasks.named<RemapJarTask>("remapJar").get().asJar.archiveFile.get()
         }
 
-        val displaySuffix = if (minecraft == "1.4.7") " (coremods folder)" else ""
+        val displaySuffix = if (minecraft == "1.4.7" && loader == "forge") " (coremods folder)" else ""
 
         modrinth("modrinth${loaderLabel}_${safeMinecraft}") {
             from(mrOptions)
@@ -439,7 +448,7 @@ publishMods {
                 "forge" -> {
                     modLoaders.add("forge")
                     when (minecraft) {
-                        "1.7.10", "1.8.9", "1.12.2" -> requires("unimixins")
+                        "1.7.10", "1.8.9" -> requires("unimixins")
                         "1.13.2" -> requires("modernmixins")
                         "1.14.4", "1.15.2", "1.16.5" -> requires("mixinbootstrap")
                     }
@@ -466,8 +475,13 @@ publishMods {
                 }
                 "ornithe" -> {
                     modLoaders.add("ornithe")
-                    requires {
-                        slug = "osl"
+                    if (target["oslVersion"] != null ||
+                        target["oslCore"] != null ||
+                        target["oslLifecycleEvents"] != null
+                    ) {
+                        requires {
+                            slug = "osl"
+                        }
                     }
                 }
                 "quilt" -> {
@@ -505,7 +519,7 @@ publishMods {
                     "forge" -> {
                         modLoaders.add("forge")
                         when (minecraft) {
-                            "1.7.10", "1.8.9", "1.12.2" -> requires("unimixins")
+                            "1.7.10", "1.8.9" -> requires("unimixins")
                             "1.14.4", "1.15.2", "1.16.5" -> requires("mixinbootstrap")
                         }
                     }

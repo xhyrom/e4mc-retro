@@ -6,6 +6,7 @@
   "mixins": [
     "IntegratedServerMixin",
     "ServerCommandManagerMixin",
+    "StringTranslateMixin",
     "netty.NativeLibraryLoaderMixin"
   ],
   "client": [

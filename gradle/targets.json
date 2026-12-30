@@ -24,7 +24,8 @@
     "forgeManifestMixin": false,
     "legacyForgeDeps": true,
     "cloudflared": true,
-    "gson": true
+    "gson": true,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.4.7",
@@ -51,7 +52,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": true,
-    "gson": true
+    "gson": true,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.4.7",
@@ -78,7 +80,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": true,
-    "gson": true
+    "gson": true,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.6.4",
@@ -105,7 +108,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": true,
     "cloudflared": true,
-    "gson": true
+    "gson": true,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.6.4",
@@ -132,7 +136,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": true,
-    "gson": true
+    "gson": true,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.6.4",
@@ -159,7 +164,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": true,
-    "gson": true
+    "gson": true,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.7.10",
@@ -195,7 +201,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.7.10",
@@ -231,7 +238,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.7.10",
@@ -267,7 +275,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.8.9",
@@ -297,13 +306,14 @@
     "oslCoreMod": false,
     "oslCalamus": false,
     "quiltLoader": null,
-    "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20",
+    "unimixins": null,
     "mixin": true,
     "forgeCorePlugin": null,
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": true
   },
   {
     "minecraft": "1.8.9",
@@ -339,7 +349,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.8.9",
@@ -375,7 +386,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.12.2",
@@ -409,13 +421,14 @@
     "oslCoreMod": false,
     "oslCalamus": false,
     "quiltLoader": null,
-    "unimixins": "com.github.LegacyModdingMC.UniMixins:unimixins-all-1.7.10:0.1.20",
+    "unimixins": null,
     "mixin": true,
     "forgeCorePlugin": null,
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": true,
-    "gson": false
+    "gson": false,
+    "bundleMixin": true
   },
   {
     "minecraft": "1.12.2",
@@ -455,7 +468,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": true,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.12.2",
@@ -495,7 +509,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": true,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.13.2",
@@ -524,7 +539,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.13.2",
@@ -553,7 +569,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.13.2",
@@ -582,7 +599,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.13.2",
@@ -611,7 +629,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.14.4",
@@ -642,7 +661,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.14.4",
@@ -673,7 +693,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.14.4",
@@ -704,7 +725,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.14.4",
@@ -735,7 +757,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.15.2",
@@ -764,7 +787,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.15.2",
@@ -793,7 +817,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.15.2",
@@ -822,7 +847,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.16.5",
@@ -854,7 +880,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.16.5",
@@ -886,7 +913,8 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   },
   {
     "minecraft": "1.16.5",
@@ -918,6 +946,7 @@
     "forgeManifestMixin": true,
     "legacyForgeDeps": false,
     "cloudflared": false,
-    "gson": false
+    "gson": false,
+    "bundleMixin": false
   }
 ]
