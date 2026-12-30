@@ -5,6 +5,21 @@ import xyz.wagyourtail.unimined.api.UniminedExtension
 import xyz.wagyourtail.unimined.api.minecraft.task.RemapJarTask
 import xyz.wagyourtail.unimined.internal.minecraft.MinecraftProvider
 import xyz.wagyourtail.unimined.internal.minecraft.patch.fabric.LegacyFabricMinecraftTransformer
+import xyz.wagyourtail.unimined.mapping.Namespace
+import xyz.wagyourtail.unimined.mapping.jvms.ext.FieldOrMethodDescriptor
+import xyz.wagyourtail.unimined.mapping.jvms.four.three.three.MethodDescriptor
+import xyz.wagyourtail.unimined.mapping.jvms.four.three.two.FieldDescriptor
+import xyz.wagyourtail.unimined.mapping.jvms.four.two.one.InternalName
+import xyz.wagyourtail.unimined.mapping.tree.AbstractMappingTree
+import xyz.wagyourtail.unimined.mapping.tree.MemoryMappingTree
+import xyz.wagyourtail.unimined.mapping.tree.node._class.member.WildcardNode
+import xyz.wagyourtail.unimined.mapping.visitor.ClassVisitor
+import xyz.wagyourtail.unimined.mapping.visitor.FieldVisitor
+import xyz.wagyourtail.unimined.mapping.visitor.MappingVisitor
+import xyz.wagyourtail.unimined.mapping.visitor.MethodVisitor
+import xyz.wagyourtail.unimined.mapping.visitor.WildcardVisitor
+import xyz.wagyourtail.unimined.mapping.visitor.delegate.Delegator
+import xyz.wagyourtail.unimined.mapping.visitor.delegate.delegator
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.file.Files
@@ -109,6 +124,10 @@ gradle.beforeProject(org.gradle.api.Action<Project> {
                 when (loader) {
                     "forge" -> minecraftForge {
                         loader(target["forge"] as String)
+                        if (target["mapping"] == "forgeBuiltinMCP") {
+                            // Legacy Forge runs mods with Forge's packaged class names and searge member names.
+                            prodNamespace("forgeSearge")
+                        }
                         if (mixin) {
                             mixinConfig("${modId}.mixins.json")
                         }
@@ -146,7 +165,25 @@ gradle.beforeProject(org.gradle.api.Action<Project> {
 
                 mappings {
                     when (target["mapping"] as String) {
-                        "forgeBuiltinMCP" -> forgeBuiltinMCP(target["forge"] as String)
+                        "forgeBuiltinMCP" -> {
+                            forgeBuiltinMCP(target["forge"] as String)
+                            if (loader == "forge") {
+                                // Unimined exposes Forge's packaged class names in forgeMCP and SRG members in
+                                // searge. Legacy Forge needs both, so add a combined namespace for the prod jar.
+                                postProcessDependency(
+                                    "forgeSearge",
+                                    {
+                                        forgeBuiltinMCP(target["forge"] as String)
+                                        // Unique cache key so the post-process still runs when another target cached
+                                        // the shared Forge builtin mapping without the forgeSearge namespace.
+                                        val cacheKeyFile = File.createTempFile("e4mc-forgeSeargeBase-", ".mapping")
+                                        mapping(cacheKeyFile, "forgeSeargeBase") { skip = true }
+                                    },
+                                    { addForgeSeargeNamespace(this) },
+                                    { provides("forgeSearge", false) }
+                                )
+                            }
+                        }
                         "mcpStable" -> {
                             searge()
                             mcp("stable", target["mcp"] as String)
@@ -301,8 +338,8 @@ gradle.beforeProject(org.gradle.api.Action<Project> {
                         val jarFile = archiveFile.get().asFile
                         if (!jarFile.exists()) return@doLast
 
-                        // Forge 1.6.4 reads mixin classes with its ASM 4.1-based transformers before Mixin.
-                        // Emit mixin classes as Java 7 class files (no Java 8 bytecode features are used there).
+                        // Forge 1.6.4 reads mod classes with its ASM 4.1-based transformers before Mixin.
+                        // Emit mod classes as Java 7 class files so ASM 4.1 can parse them.
                         val tempFile = File(jarFile.parentFile, "${jarFile.name}.tmp")
                         ZipFile(jarFile).use { input ->
                             ZipOutputStream(FileOutputStream(tempFile)).use { output ->
@@ -310,7 +347,8 @@ gradle.beforeProject(org.gradle.api.Action<Project> {
                                 while (entries.hasMoreElements()) {
                                     val entry = entries.nextElement()
                                     var bytes = input.getInputStream(entry).use { it.readBytes() }
-                                    if (entry.name.startsWith("link/e4mc/mixin/") &&
+                                    if (entry.name.startsWith("link/e4mc/") &&
+                                        !entry.name.startsWith("link/e4mc/shadow/") &&
                                         entry.name.endsWith(".class") && bytes.size >= 8
                                     ) {
                                         val major = ((bytes[6].toInt() and 0xFF) shl 8) or
@@ -577,4 +615,58 @@ open class Ornithe164MinecraftTransformer(
 
     override val defaultProdNamespace: String
         get() = "calamus"
+}
+
+private fun addForgeSeargeNamespace(tree: MemoryMappingTree) {
+    val searge = Namespace("searge")
+    val forgeMcp = Namespace("forgeMCP")
+    val forgeSearge = Namespace("forgeSearge")
+    tree.visitHeader(forgeSearge.name)
+
+    val delegator = object : Delegator() {
+        override fun visitClass(
+            delegate: MappingVisitor,
+            names: Map<Namespace, InternalName>
+        ): ClassVisitor? {
+            val mapped = HashMap(names)
+            names[forgeMcp]?.let { mapped[forgeSearge] = it }
+            return super.visitClass(delegate, mapped)
+        }
+
+        override fun visitField(
+            delegate: ClassVisitor,
+            names: Map<Namespace, Pair<String, FieldDescriptor?>>
+        ): FieldVisitor? {
+            val mapped = HashMap(names)
+            val name = names[searge]?.first
+            if (name != null) {
+                mapped[forgeSearge] = Pair(name, names[forgeMcp]?.second)
+            }
+            return super.visitField(delegate, mapped)
+        }
+
+        override fun visitMethod(
+            delegate: ClassVisitor,
+            names: Map<Namespace, Pair<String, MethodDescriptor?>>
+        ): MethodVisitor? {
+            val mapped = HashMap(names)
+            val name = names[searge]?.first
+            if (name != null) {
+                mapped[forgeSearge] = Pair(name, names[forgeMcp]?.second)
+            }
+            return super.visitMethod(delegate, mapped)
+        }
+
+        override fun visitWildcard(
+            delegate: ClassVisitor,
+            type: WildcardNode.WildcardType,
+            descs: Map<Namespace, FieldOrMethodDescriptor>
+        ): WildcardVisitor? {
+            val mapped = HashMap(descs)
+            descs[forgeMcp]?.let { mapped[forgeSearge] = it }
+            return super.visitWildcard(delegate, type, mapped)
+        }
+    }
+
+    tree.accept(tree.delegator(delegator), sort = false)
 }
