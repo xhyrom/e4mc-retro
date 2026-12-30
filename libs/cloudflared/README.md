@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="../../.github/cloudflared.png" alt="cloudflared thumbnail" width="300">
+  <img src="../../.github/cloudflared.png" alt="cloudflared thumbnail" width="640">
 </h1>
 
 **Cloudflared** is a package that downloads, verifies, and runs the `cloudflared` binary so e4mc-retro can expose a local Minecraft LAN server through a Cloudflare Quick Tunnel.
