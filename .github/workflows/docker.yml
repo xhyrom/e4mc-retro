@@ -34,6 +34,8 @@ jobs:
           file: ./${{ matrix.service }}/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
+          provenance: false
+          sbom: false
           tags: |
             ghcr.io/${{ github.repository_owner }}/e4mc-retro/${{ matrix.service }}:latest
             ghcr.io/${{ github.repository_owner }}/e4mc-retro/${{ matrix.service }}:${{ steps.truncatedString.outputs.string }}
