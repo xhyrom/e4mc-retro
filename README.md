@@ -12,7 +12,7 @@ e4mc is a reverse tunneling reverse proxy for Minecraft. In simpler terms, it's 
 
 Simply install the mod, and Open to LAN as normal. A public domain will appear alongside the local port. Others can simply connect to the public domain to connect to your LAN server.
 
-On Minecraft 1.4.7 (Forge), place the mod jar in the `coremods` folder (not `mods`). Connecting players need the same jar in their `coremods` folder when the host uses the default `cloudflared` backend.
+On Minecraft 1.4.7 (Forge), place the mod jar in the `coremods` folder (not `mods`). Connecting players need the same jar in their `coremods` folder when the host uses the default `cloudflared` backend. The 1.4.7 Legacy Fabric and Ornithe builds are regular mods and go in `mods`.
 
 ## Troubleshooting
 
@@ -49,7 +49,7 @@ The output jar is written to `versions/<minecraft>/<loader>/build/libs/e4mc-retr
 |---------|:-----------------------------------------:|:--------------------------:|
 | 1.2.x   |                     ❌                     |             ❌              |
 | 1.3.x   |                     ❌                     |             ❌              |
-| 1.4.x   |               ✅² _(Forge)_                |             ❌              |
+| 1.4.x   |     ✅² _(Forge, Legacy Fabric, Ornithe)_     |             ❌              |
 | 1.5.x   |                     ❌                     |             ❌              |
 | 1.6.x   |                    ✅²                     |             ❌              |
 | 1.7.x   |    ✅ _(Forge, Legacy Fabric, Ornithe)_    |             ❌              |

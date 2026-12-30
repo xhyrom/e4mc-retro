@@ -27,6 +27,60 @@
     "gson": true
   },
   {
+    "minecraft": "1.4.7",
+    "loader": "fabric",
+    "supportedVersions": [
+      "1.4.7"
+    ],
+    "mapping": "forgeBuiltinMCP",
+    "mcp": null,
+    "forge": "6.6.2.534",
+    "fabricLoader": "0.16.14",
+    "legacyFabric": true,
+    "legacyFabricApi": null,
+    "fabricModuleVersion": null,
+    "oslVersion": null,
+    "oslCore": null,
+    "oslLifecycleEvents": null,
+    "oslCoreMod": false,
+    "oslCalamus": false,
+    "quiltLoader": null,
+    "unimixins": null,
+    "mixin": true,
+    "forgeCorePlugin": null,
+    "forgeManifestMixin": true,
+    "legacyForgeDeps": false,
+    "cloudflared": true,
+    "gson": true
+  },
+  {
+    "minecraft": "1.4.7",
+    "loader": "ornithe",
+    "supportedVersions": [
+      "1.4.7"
+    ],
+    "mapping": "forgeBuiltinMCP",
+    "mcp": null,
+    "forge": "6.6.2.534",
+    "fabricLoader": "0.16.14",
+    "legacyFabric": false,
+    "legacyFabricApi": null,
+    "fabricModuleVersion": null,
+    "oslVersion": null,
+    "oslCore": null,
+    "oslLifecycleEvents": null,
+    "oslCoreMod": false,
+    "oslCalamus": false,
+    "quiltLoader": null,
+    "unimixins": null,
+    "mixin": true,
+    "forgeCorePlugin": null,
+    "forgeManifestMixin": true,
+    "legacyForgeDeps": false,
+    "cloudflared": true,
+    "gson": true
+  },
+  {
     "minecraft": "1.6.4",
     "loader": "forge",
     "supportedVersions": [

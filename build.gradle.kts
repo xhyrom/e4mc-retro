@@ -74,6 +74,11 @@ gradle.beforeProject(org.gradle.api.Action<Project> {
                 output.setResourcesDir(sourceSets.main.flatMap { it.java.classesDirectory })
                 java.srcDir(rootProject.file("versions/$minecraft/shared/src/main/java"))
                 resources.srcDir(rootProject.file("versions/$minecraft/shared/src/main/resources"))
+
+                if (minecraft == "1.4.7" && loader == "forge") {
+                    // Forge 1.4.7 cannot bootstrap Mixin; its hooks live in the coremod transformers.
+                    java.exclude("link/e4mc/mixin/**")
+                }
             }
 
             tasks.processResources {
@@ -228,22 +233,26 @@ gradle.beforeProject(org.gradle.api.Action<Project> {
 
                         if (target["oslCalamus"] as Boolean) {
                             "modImplementation"("net.fabricmc:fabric-loader:${target["fabricLoader"]}")
-                            "implementation"("net.ornithemc.osl:core:$oslCore")
-                            "modImplementation"("net.ornithemc.osl:lifecycle-events:$oslLifecycleEvents")
-                        } else if (oslVersion != null) {
+                        }
+
+                        if (oslVersion != null) {
                             for (module in unimined.osl(minecraft, oslVersion)) {
                                 "modImplementation"(module)
                             }
                             if (oslCore != null) {
                                 "modImplementation"("net.ornithemc.osl:core:$oslCore")
                             }
-                        } else {
-                            if (oslCoreMod) {
-                                "modImplementation"("net.ornithemc.osl:core:$oslCore")
-                            } else {
-                                "implementation"("net.ornithemc.osl:core:$oslCore")
+                        } else if (oslCore != null || oslLifecycleEvents != null) {
+                            if (oslCore != null) {
+                                if (oslCoreMod) {
+                                    "modImplementation"("net.ornithemc.osl:core:$oslCore")
+                                } else {
+                                    "implementation"("net.ornithemc.osl:core:$oslCore")
+                                }
                             }
-                            "modImplementation"("net.ornithemc.osl:lifecycle-events:$oslLifecycleEvents")
+                            if (oslLifecycleEvents != null) {
+                                "modImplementation"("net.ornithemc.osl:lifecycle-events:$oslLifecycleEvents")
+                            }
                         }
                     }
                     "quilt" -> {
