@@ -90,8 +90,8 @@ gradle.beforeProject(org.gradle.api.Action<Project> {
                 java.srcDir(rootProject.file("versions/$minecraft/shared/src/main/java"))
                 resources.srcDir(rootProject.file("versions/$minecraft/shared/src/main/resources"))
 
-                if (minecraft == "1.4.7" && loader == "forge") {
-                    // Forge 1.4.7 cannot bootstrap Mixin; its hooks live in the coremod transformers.
+                if ((minecraft == "1.4.7" || minecraft == "1.5.2") && loader == "forge") {
+                    // Legacy Forge (1.4.7/1.5.2) cannot bootstrap Mixin; its hooks live in the coremod transformers.
                     java.exclude("link/e4mc/mixin/**")
                 }
             }
@@ -333,7 +333,7 @@ gradle.beforeProject(org.gradle.api.Action<Project> {
 
                 mergeServiceFiles()
 
-                if (minecraft == "1.6.4") {
+                if (minecraft == "1.6.4" || minecraft == "1.5.2") {
                     doLast {
                         val jarFile = archiveFile.get().asFile
                         if (!jarFile.exists()) return@doLast
@@ -381,7 +381,7 @@ gradle.beforeProject(org.gradle.api.Action<Project> {
 
                 tasks.withType<Jar>().configureEach {
                     manifest.attributes.run {
-                        if (minecraft == "1.4.7") {
+                        if (minecraft == "1.4.7" || minecraft == "1.5.2") {
                             this["FMLCorePlugin"] = forgeCorePlugin
                             this["Implementation-Version"] = modVersion
                         } else {
@@ -472,7 +472,7 @@ publishMods {
             proj.tasks.named<RemapJarTask>("remapJar").get().asJar.archiveFile.get()
         }
 
-        val displaySuffix = if (minecraft == "1.4.7" && loader == "forge") " (coremods folder)" else ""
+        val displaySuffix = if ((minecraft == "1.4.7" || minecraft == "1.5.2") && loader == "forge") " (coremods folder)" else ""
 
         modrinth("modrinth${loaderLabel}_${safeMinecraft}") {
             from(mrOptions)
@@ -493,7 +493,7 @@ publishMods {
                 }
                 "fabric" -> {
                     if (legacyFabric) {
-                        if (minecraft == "1.6.4") {
+                        if (minecraft == "1.5.2" || minecraft == "1.6.4") {
                             modLoaders.add("legacy-fabric")
                         } else {
                             modLoaders.add("fabric")
